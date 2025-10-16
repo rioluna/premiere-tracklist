@@ -1,0 +1,70 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2575.7">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="ja"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1">&lt;meta charset="UTF-8"&gt;</p>
+<p class="p1">&lt;title&gt;Premiere Tracklist Maker&lt;/title&gt;</p>
+<p class="p1">&lt;style&gt;</p>
+<p class="p1">body { font-family: sans-serif; background:#f7f7e3; color:#333; text-align:center; }</p>
+<p class="p1">h1 { color:#444; }</p>
+<p class="p1">table { margin:20px auto; border-collapse:collapse; width:80%; background:white; }</p>
+<p class="p1">th, td { border:1px solid #ccc; padding:8px; }</p>
+<p class="p1">th { background:#e6e6b3; }</p>
+<p class="p1">tr:nth-child(even){background:#fafafa;}</p>
+<p class="p1">input[type=file]{margin:20px;}</p>
+<p class="p1">button{margin:10px;padding:8px 16px;}</p>
+<p class="p1">&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;h1&gt;Premiere Tracklist Maker&lt;/h1&gt;</p>
+<p class="p1">&lt;p&gt;&lt;input type="file" id="fileInput" accept=".xml"&gt;&lt;/p&gt;</p>
+<p class="p1">&lt;table id="trackTable"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;thead&gt;&lt;tr&gt;&lt;th&gt;開始時刻&lt;/th&gt;&lt;th&gt;ファイル名&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;tbody&gt;&lt;/tbody&gt;</p>
+<p class="p1">&lt;/table&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;script&gt;</p>
+<p class="p1">document.getElementById('fileInput').addEventListener('change', async (event) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const file = event.target.files[0];</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (!file) return;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const text = await file.text();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const parser = new DOMParser();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const xml = parser.parseFromString(text, 'application/xml');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const clips = xml.querySelectorAll('clipitem');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const rows = [];</p>
+<p class="p1"><span class="Apple-converted-space">  </span>clips.forEach(clip =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const name = clip.querySelector('name')?.textContent || '(no name)';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const start = clip.querySelector('start')?.textContent || '0';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const seconds = parseInt(start) / 30; // Premiere: 30fps換算</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const h = String(Math.floor(seconds / 3600)).padStart(2,'0');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const m = String(Math.floor((seconds % 3600) / 60)).padStart(2,'0');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const s = String(Math.floor(seconds % 60)).padStart(2,'0');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const timecode = `${h}:${m}:${s}`;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>rows.push({time: timecode, name});</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const tbody = document.querySelector('#trackTable tbody');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>tbody.innerHTML = rows.map(r =&gt; `&lt;tr&gt;&lt;td&gt;${r.time}&lt;/td&gt;&lt;td&gt;${r.name}&lt;/td&gt;&lt;/tr&gt;`).join('');</p>
+<p class="p1">});</p>
+<p class="p1">&lt;/script&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
